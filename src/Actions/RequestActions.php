@@ -38,7 +38,7 @@ class RequestActions
             ->modalDescription(__('filament-quebec-requests::filament-quebec-requests.actions.verify.description'))
             ->fillForm(fn (PrivacyRequest $record): array => [
                 'subject_type' => static::subjectClass($record),
-                'subject_id' => $record->getAttribute('subject_id'),
+                'subject_id' => (string) $record->getAttribute('subject_id'),
             ])
             ->schema([
                 Select::make('subject_type')
