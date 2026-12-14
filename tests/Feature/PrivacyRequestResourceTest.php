@@ -1,5 +1,6 @@
 <?php
 
+use Filament\Actions\Testing\TestAction;
 use Illuminate\Support\Facades\Storage;
 use JeffersonGoncalves\Filament\QuebecRequests\QuebecRequestsPlugin;
 use JeffersonGoncalves\Filament\QuebecRequests\Resources\PrivacyRequests\Pages\CreatePrivacyRequest;
@@ -61,7 +62,7 @@ it('verifies the requester and links the person', function () {
     Livewire::test(ViewPrivacyRequest::class, ['record' => $request->getKey()])
         ->assertActionHidden('fulfil')
         ->callAction('verify', ['subject_type' => TestUser::class, 'subject_id' => (string) $this->subject->getKey()])
-        ->assertHasNoActionErrors();
+        ->assertHasNoFormErrors();
 
     $request->refresh();
 
@@ -112,7 +113,7 @@ it('completes manual rights with a response and rejects with a reason', function
 
     Livewire::test(ViewPrivacyRequest::class, ['record' => $rejected->getKey()])
         ->callAction('reject', ['reason' => ''])
-        ->assertHasActionErrors(['reason' => 'required']);
+        ->assertHasFormErrors(['reason' => 'required']);
 
     Livewire::test(ViewPrivacyRequest::class, ['record' => $rejected->getKey()])
         ->callAction('reject', ['reason' => 'Identity not confirmed.']);
@@ -148,8 +149,7 @@ it('offers no extension unless one is configured, then once', function () {
 it('offers the same actions on the table rows', function () {
     $request = QuebecRequests::open(RequestType::Access);
 
-    Livewire::test(ListPrivacyRequests::class)
-        ->assertTableActionHidden('fulfil', $request)
+    Livewire::test(ListPrivacyRequests::class)->assertActionHidden(TestAction::make('fulfil')->table($request))
         ->callTableAction('reject', $request, ['reason' => 'Duplicate.']);
 
     expect($request->fresh()->status)->toBe(RequestStatus::Rejected);
